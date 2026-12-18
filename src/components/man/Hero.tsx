@@ -1,4 +1,5 @@
 import { FIGLET_KAKON, FIGLET_RAY } from "@/content/figlet";
+import ProfileLinks from "./ProfileLinks";
 import { person } from "@/content/site";
 import { CommandLineButton } from "@/components/shell/ShellButtons";
 import Figlet from "./Figlet";
@@ -45,6 +46,8 @@ export default function Hero() {
             <kbd aria-hidden="true">/</kbd> command line
           </CommandLineButton>
         </div>
+
+        <ProfileLinks />
       </div>
     </header>
   );

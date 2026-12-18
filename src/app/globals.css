@@ -482,6 +482,58 @@ kbd {
   color: var(--fg-dim);
 }
 
+/* GitHub and LinkedIn under the hero buttons: one quiet line, icon + name + address. */
+.profile-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 2.6ch;
+  margin: 1.1rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8rem;
+}
+
+.profile-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.9ch;
+  color: var(--fg);
+}
+
+.profile-links a:hover {
+  color: var(--accent-hi);
+  text-decoration: none;
+}
+
+.profile-links a:hover .profile-label {
+  text-decoration: underline;
+}
+
+.profile-icon {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+}
+
+.profile-name {
+  font-weight: 700;
+}
+
+.profile-label {
+  color: var(--fg-dim);
+}
+
+@media (max-width: 480px) {
+  .profile-label {
+    display: none;
+  }
+}
+
+.colophon a {
+  color: var(--fg);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .typed {
     width: 0;
