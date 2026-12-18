@@ -28,6 +28,11 @@ function prefersReducedMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+/** Collapsed entries (SKILLS) carry their anchor id on the <details>: open one when it is the target. */
+function reveal(el: Element | null) {
+  if (el instanceof HTMLDetailsElement) el.open = true;
+}
+
 function scrollPadding(): number {
   const v = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
   return Number.isFinite(v) ? v : 64;
@@ -72,6 +77,32 @@ export default function ManShell({
     }
   }, []);
 
+  // Open a collapsed entry named in the URL (on load and on in-page links), and print every entry expanded.
+  useEffect(() => {
+    const fromHash = () => {
+      const id = decodeURIComponent(window.location.hash.slice(1));
+      if (id) reveal(document.getElementById(id));
+    };
+    let opened: HTMLDetailsElement[] = [];
+    const beforePrint = () => {
+      opened = [...document.querySelectorAll<HTMLDetailsElement>("details:not([open])")];
+      opened.forEach((d) => (d.open = true));
+    };
+    const afterPrint = () => {
+      opened.forEach((d) => (d.open = false));
+      opened = [];
+    };
+    fromHash();
+    window.addEventListener("hashchange", fromHash);
+    window.addEventListener("beforeprint", beforePrint);
+    window.addEventListener("afterprint", afterPrint);
+    return () => {
+      window.removeEventListener("hashchange", fromHash);
+      window.removeEventListener("beforeprint", beforePrint);
+      window.removeEventListener("afterprint", afterPrint);
+    };
+  }, []);
+
   // Section in view and reading progress.
   useEffect(() => {
     let frame = 0;
@@ -110,6 +141,7 @@ export default function ManShell({
   const goTo = useCallback((id: string, opts?: { focus?: boolean }) => {
     const el = document.getElementById(id);
     if (!el) return;
+    reveal(el);
     el.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
     history.pushState(null, "", `#${id}`);
     if (opts?.focus) {

@@ -30,7 +30,7 @@ src/
     sitemap.ts, robots.ts, icon.svg, not-found.tsx
   content/                    all site text lives here, as typed data
     site.ts                   identity, contact, section map
-    expertise.ts              DEVOPS / NETWORKING / PLATFORM / SYSADMIN / AUTOMATION
+    expertise.ts              SKILLS: devops / networking / platform / sysadmin / automation
     projects.ts               case studies
     diagrams.ts               ASCII architecture sketches (public-safe)
     experience.ts             HISTORY

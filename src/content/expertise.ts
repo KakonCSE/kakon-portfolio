@@ -1,6 +1,6 @@
 /**
- * Professional practice areas, grouped under the man-page sections
- * DEVOPS, NETWORKING, PLATFORM ENGINEERING, SYSTEM ADMINISTRATION and AUTOMATION.
+ * Professional practice areas, shown in the SKILLS section in five groups:
+ * devops, networking, platform, sysadmin and automation.
  *
  * Only hands-on or operational experience is listed. Planned work is marked as planned.
  */
@@ -17,14 +17,20 @@ export type Practice = {
 };
 
 export type Domain = {
-  sectionId: "devops" | "networking" | "platform" | "sysadmin" | "automation";
+  /** Anchor id inside SKILLS; the domain's flag is `--${id}`. */
+  id: "devops" | "networking" | "platform" | "sysadmin" | "automation";
+  title: string;
+  /** Short keyword hint, shown in SYNOPSIS and the command line. */
+  hint: string;
   lead: string;
   practices: Practice[];
 };
 
 export const domains: Domain[] = [
   {
-    sectionId: "devops",
+    id: "devops",
+    title: "DevOps",
+    hint: "devsecops, ci/cd, observability, fintech",
     lead: "Delivery, security and visibility for production infrastructure, currently for a fintech platform and its banking clients.",
     practices: [
       {
@@ -78,7 +84,9 @@ export const domains: Domain[] = [
     ],
   },
   {
-    sectionId: "networking",
+    id: "networking",
+    title: "Networking",
+    hint: "bgp, ospf, firewalls, vpn",
     lead: "Seven years in ISP and IIG network operations, from first-line support to leading a network management centre, and now network operations for fintech data centres.",
     practices: [
       {
@@ -120,7 +128,9 @@ export const domains: Domain[] = [
     ],
   },
   {
-    sectionId: "platform",
+    id: "platform",
+    title: "Platform engineering",
+    hint: "kubernetes, rke2, gpu",
     lead: "Kubernetes and GPU platforms on self-managed infrastructure, built from inventory to running cluster with code.",
     practices: [
       {
@@ -159,7 +169,9 @@ export const domains: Domain[] = [
     ],
   },
   {
-    sectionId: "sysadmin",
+    id: "sysadmin",
+    title: "System administration",
+    hint: "linux, esxi, systemd",
     lead: "Linux administration from the base image up: templates, baselines, services and access.",
     practices: [
       {
@@ -186,8 +198,10 @@ export const domains: Domain[] = [
     ],
   },
   {
-    sectionId: "automation",
-    lead: "Automation that is repeatable, runbooks someone else can follow at 3 a.m., and changes with a tested rollback.",
+    id: "automation",
+    title: "Automation",
+    hint: "terraform, packer, ansible",
+    lead: "Terraform and Packer build the machines, Ansible configures them, and small Python and Bash tools cover the gaps.",
     practices: [
       {
         id: "iac",
@@ -224,9 +238,3 @@ export const domains: Domain[] = [
     ],
   },
 ];
-
-export function domainFor(sectionId: Domain["sectionId"]): Domain {
-  const d = domains.find((x) => x.sectionId === sectionId);
-  if (!d) throw new Error(`Unknown domain: ${sectionId}`);
-  return d;
-}

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { certifications } from "@/content/certifications";
 import { education } from "@/content/education";
-import { domainFor } from "@/content/expertise";
+import { domains } from "@/content/expertise";
 import { projects } from "@/content/projects";
 import { SITE_URL, description, person, sectionById } from "@/content/site";
 import { buildCommands, mainSections } from "@/lib/commands";
@@ -10,8 +10,8 @@ import Credentials from "@/components/man/Credentials";
 import Hero from "@/components/man/Hero";
 import History from "@/components/man/History";
 import ManFooter from "@/components/man/ManFooter";
-import Practices from "@/components/man/Practices";
 import ProjectList from "@/components/man/ProjectList";
+import Skills from "@/components/man/Skills";
 import { Cmd, ManStrip, Section } from "@/components/man/primitives";
 import ManShell from "@/components/shell/ManShell";
 import { HelpFlag } from "@/components/shell/ShellButtons";
@@ -99,15 +99,17 @@ export default function Home() {
 
           <S id="synopsis">
             <div className="synopsis">
-              <SynopsisLine flags={[{ flag: "--devops", id: "devops" }]} hint="devsecops, ci/cd, observability, fintech" />
-              <SynopsisLine flags={[{ flag: "--networking", id: "networking" }]} hint="bgp, ospf, firewalls, vpn" />
-              <SynopsisLine flags={[{ flag: "--platform", id: "platform" }]} hint="kubernetes, rke2, gpu" />
-              <SynopsisLine flags={[{ flag: "--sysadmin", id: "sysadmin" }]} hint="linux, esxi, systemd" />
-              <SynopsisLine flags={[{ flag: "--automation", id: "automation" }]} hint="terraform, packer, ansible" />
               <SynopsisLine
                 flags={[
                   { flag: "--projects", id: "projects" },
                   { flag: "--history", id: "history" },
+                ]}
+              />
+              {domains.map((d) => (
+                <SynopsisLine key={d.id} flags={[{ flag: `--${d.id}`, id: d.id }]} hint={d.hint} />
+              ))}
+              <SynopsisLine
+                flags={[
                   { flag: "--certifications", id: "certifications" },
                   { flag: "--education", id: "education" },
                 ]}
@@ -143,9 +145,7 @@ export default function Home() {
               observability and network security.
             </p>
             <p>
-              I like automation that is repeatable, runbooks that someone else can follow at 3 a.m., and changes with a
-              tested rollback. Because I come from networking, I can follow a problem from the application down to the
-              packet path.
+              Because I come from networking, I can follow a problem from the application down to the packet path.
             </p>
             <dl className="kv kv-facts">
               <dt>role</dt>
@@ -165,28 +165,16 @@ export default function Home() {
             </dl>
           </S>
 
-          <S id="devops">
-            <Practices domain={domainFor("devops")} />
-          </S>
-          <S id="networking">
-            <Practices domain={domainFor("networking")} />
-          </S>
-          <S id="platform">
-            <Practices domain={domainFor("platform")} />
-          </S>
-          <S id="sysadmin">
-            <Practices domain={domainFor("sysadmin")} />
-          </S>
-          <S id="automation">
-            <Practices domain={domainFor("automation")} />
-          </S>
-
           <S id="projects">
             <ProjectList />
           </S>
 
           <S id="history">
             <History />
+          </S>
+
+          <S id="skills">
+            <Skills />
           </S>
 
           <S id="certifications">

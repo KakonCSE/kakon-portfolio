@@ -22,14 +22,6 @@ export default function Hero() {
           {person.title}
         </h1>
 
-        <div className="positioning">
-          <ul aria-label="Focus areas">
-            {person.positioning.map((p) => (
-              <li key={p}>{p}</li>
-            ))}
-          </ul>
-        </div>
-
         <p className="tagline">
           “{person.tagline}”
         </p>

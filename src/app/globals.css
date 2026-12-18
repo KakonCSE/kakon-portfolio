@@ -412,44 +412,12 @@ kbd {
 }
 
 .hero-title {
-  margin: 0 0 0.3rem;
+  margin: 0 0 1.5rem;
   font-size: clamp(1.15rem, 2.6vw, 1.5rem);
   font-weight: 700;
   line-height: 1.35;
   color: var(--fg-hi);
   letter-spacing: 0.01em;
-}
-
-/* Focus areas separated by "|". The list is shifted left by one separator width inside a
-   clipping wrapper, so the separator of any item that starts a line is cut off. */
-.positioning {
-  overflow: hidden;
-  margin: 0 0 1.8rem;
-  font-size: 0.82rem;
-  line-height: 1.9;
-  color: var(--fg-dim);
-}
-
-.positioning ul {
-  display: flex;
-  flex-wrap: wrap;
-  margin: 0 0 0 -2.6ch;
-  padding: 0;
-  list-style: none;
-}
-
-.positioning li {
-  white-space: nowrap;
-}
-
-.positioning li::before {
-  content: "|";
-  content: "|" / "";
-  display: inline-block;
-  width: 2.6ch;
-  text-align: center;
-  color: var(--accent);
-  opacity: 0.55;
 }
 
 .tagline {
@@ -666,38 +634,97 @@ kbd {
   text-decoration: underline;
 }
 
-/* OPTIONS-style entries */
-.opt {
-  margin: 0 0 2rem;
+/* SKILLS: practice groups, each a list of collapsible OPTIONS-style entries. */
+.dom {
+  margin: 0 0 2.2rem;
   scroll-margin-top: calc(var(--header-h) + 1.25rem);
 }
 
-.opt-term {
+.dom-term {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0.2rem 1.4ch;
-  margin: 0 0 0.45rem;
+  margin: 0 0 0.35rem;
   font-size: 1rem;
   font-weight: 700;
   color: var(--fg-hi);
 }
 
-.opt-term .flag:hover {
+.dom-term .flag:hover {
   text-decoration: none;
   color: var(--accent-hi);
+}
+
+.dom-lead {
+  margin: 0 0 0.8rem;
+  max-width: 72ch;
+  color: var(--fg-dim);
+}
+
+.opt {
+  border-top: 1px solid var(--line);
+  scroll-margin-top: calc(var(--header-h) + 1.25rem);
+}
+
+.opt:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.opt > summary {
+  display: grid;
+  grid-template-columns: 2.6ch 1fr;
+  row-gap: 0.15rem;
+  padding: 0.6rem 0.4rem 0.6rem 0;
+  list-style: none;
+  cursor: pointer;
+}
+
+.opt > summary::-webkit-details-marker {
+  display: none;
+}
+
+.opt > summary::before {
+  content: "+";
+  content: "+" / "";
+  grid-row: 1 / span 2;
+  color: var(--accent);
+}
+
+.opt[open] > summary::before {
+  content: "\2212";
+  content: "\2212" / "";
+}
+
+.opt-term {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 1.4ch;
+  font-weight: 700;
 }
 
 .opt-title {
   color: var(--fg-hi);
 }
 
+.opt > summary:hover .opt-title {
+  color: var(--accent-hi);
+}
+
+.opt-stack {
+  grid-column: 2;
+  font-size: 0.78rem;
+  color: var(--fg-dim);
+}
+
 .opt-desc {
-  padding-left: var(--indent-2);
+  padding: 0 0 1rem 2.6ch;
 }
 
 .opt-desc > p {
-  margin: 0 0 0.7rem;
+  margin: 0 0 0.6rem;
   max-width: 70ch;
 }
 

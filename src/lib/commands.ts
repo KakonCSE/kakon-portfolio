@@ -41,14 +41,26 @@ export function buildCommands({ onHome, exclude }: { onHome: boolean; exclude?: 
       group: "sections",
       keywords: s.hint,
     });
+    // The skill groups live inside SKILLS; list each one right after it.
+    if (s.id === "skills") {
+      for (const d of domains) {
+        out.push({
+          id: `sec:${d.id}`,
+          command: `${person.handle} --${d.id}`,
+          label: `${d.title} · ${d.hint}`,
+          href: `${base}#${d.id}`,
+          group: "sections",
+          keywords: d.hint,
+        });
+      }
+    }
   }
 
   for (const d of domains) {
-    const parent = sections.find((s) => s.id === d.sectionId);
     for (const p of d.practices) {
       out.push({
         id: `topic:${p.id}`,
-        command: `${person.handle} ${parent?.flag ?? ""} ${p.id}`.replace(/\s+/g, " "),
+        command: `${person.handle} --${d.id} ${p.id}`,
         label: p.title,
         href: `${base}#${p.id}`,
         group: "topics",
