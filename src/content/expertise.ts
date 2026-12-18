@@ -117,14 +117,13 @@ export const domains: Domain[] = [
       {
         id: "dc-dr-resilience",
         title: "DC-DR Network Resilience",
-        lead: "Failover between the DC and DR sites, written as phased change plans with manual failback.",
+        lead: "Routing failover and encrypted connectivity between the DC and DR sites, for backup-site communication and disaster recovery.",
         points: [
-          "OSPF-based failover between the DC and DR sites",
-          "Automatic DC-to-DR takeover",
-          "IPsec backup-site VPN on strongSwan",
+          "OSPF-based routing failover between the DC and DR sites",
+          "IPsec backup-site VPN on strongSwan, for secure backup-site communication and disaster recovery",
+          "Automatic DC-to-DR takeover (planned): written as a phased change plan with manual failback, not yet executed",
         ],
         stack: ["OSPF", "IPsec", "strongSwan"],
-        note: "planned: documented, not yet executed",
       },
     ],
   },

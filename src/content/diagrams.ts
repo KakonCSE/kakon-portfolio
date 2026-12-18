@@ -56,7 +56,7 @@ export const diagrams = {
 │ syslog · NTP · config backup  │   │ Redis and MinIO front-ends    │
 └───────────────┬───────────────┘   │ syslog · NTP baseline         │
                 │                   └───────────────┬───────────────┘
-                │          inter-site links         │
+                │     OSPF failover · IPsec VPN     │
                 └─────────────────┬─────────────────┘
                                   ▼
               ┌────────────────────────────────────────┐
@@ -64,7 +64,7 @@ export const diagrams = {
               │ Zabbix over SNMPv3 · Logstash → Kibana │
               └────────────────────────────────────────┘
 
- planned, not executed:  OSPF failover · DC→DR takeover · IPsec backup VPN
+ planned, not executed:  automatic DC→DR takeover
 `.slice(1, -1),
   "kubernetes-platform": String.raw`
  inventory ──▶ ansible-playbook

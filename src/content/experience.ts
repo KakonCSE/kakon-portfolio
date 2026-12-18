@@ -35,7 +35,7 @@ export const experience: Job[] = [
       "Built GitHub Actions CI that builds images, pushes them to a registry and updates deployment manifests",
       "Deployed and ran a bank's board-meeting portal behind a DMZ nginx proxy, with a release and rollback runbook",
       "Administered GPU infrastructure: a UAT GPU VM with the NVIDIA runtime, and key-only team access on an NVIDIA DGX server",
-      "Planned DC-DR OSPF failover and an IPsec backup-site VPN as phased change plans (documented, not yet executed)",
+      "Implemented OSPF-based routing failover between DC and DR sites, along with IPsec VPN connectivity for secure backup-site communication and disaster recovery",
     ],
   },
   {

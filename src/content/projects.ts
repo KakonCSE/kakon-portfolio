@@ -498,17 +498,17 @@ export const projects: Project[] = [
   },
   {
     slug: "zaytoon-dr-services",
-    name: "Zaytoon DC/DR — DR Services, Monitoring and Failover Plans",
+    name: "Zaytoon DC/DR — DR Services, Monitoring and Failover",
     metaTitle: "Zaytoon DR Services and Monitoring",
-    summary: "DR site build-out, network operations services and failover planning for the Zaytoon FinTech platform's DC and DR sites.",
+    summary: "DR site build-out, network operations services, OSPF failover and IPsec VPN connectivity for the Zaytoon FinTech platform's DC and DR sites.",
     org: "Polygon Technology",
     period: "2026",
     status: [
       { kind: "contribution", label: "team contribution" },
-      { kind: "planned", label: "failover: planned" },
+      { kind: "planned", label: "automatic takeover: planned" },
     ],
     overview:
-      "Services and operations for the Zaytoon FinTech platform, which runs across a primary data centre (DC) and a disaster-recovery site (DR). The network and site build-out are in zaytoon-dc-dr(7); this page covers the DR services, monitoring and failover plans, work shared across the infrastructure team.",
+      "Services and operations for the Zaytoon FinTech platform, which runs across a primary data centre (DC) and a disaster-recovery site (DR). The network and site build-out are in zaytoon-dc-dr(7); this page covers the DR services, monitoring and failover, work shared across the infrastructure team.",
     challenge:
       "A DR site is only useful if it is built to the same standard as the primary site, can be observed from the same place, and has a written plan for taking over. The DR site needed its VM fleet and services built out, both sites needed shared time, logging and configuration backup, and failover needed a plan that could be reviewed before anything changed.",
     solution: [
@@ -517,13 +517,14 @@ export const projects: Project[] = [
       "Added central syslog and chrony NTP to the DC and DR baselines",
       "Deployed daily switch and firewall configuration backups and a Logstash/Kibana pipeline for network devices",
       "Deployed Zabbix 8.0 with SNMPv3 polling across both sites",
-      "Wrote the DC-DR OSPF failover, automatic takeover and IPsec backup-site VPN plans as phased changes with manual failback",
+      "Implemented OSPF-based routing failover between the DC and DR sites, along with IPsec VPN connectivity for secure backup-site communication and disaster recovery",
+      "Wrote the automatic DC-to-DR takeover plan as phased changes with manual failback",
     ],
     diagram: {
       key: "zaytoon-dr-services",
-      caption: "Two sites, one monitoring and log pipeline. Failover paths are documented plans.",
+      caption: "Two sites joined by OSPF failover and an IPsec VPN, one monitoring and log pipeline. Automatic takeover is planned.",
       description:
-        "Diagram: a DC site and a DR site. The DC holds application and data services, network devices, and syslog, NTP and config backup. The DR site holds a Terraform-built VM fleet, Kustomize service manifests, Redis and MinIO front-ends, and a syslog and NTP baseline. Both sites feed a shared monitoring and log pipeline (Zabbix over SNMPv3, Logstash to Kibana). OSPF failover, DC-to-DR takeover and an IPsec backup VPN are marked as planned, not executed.",
+        "Diagram: a DC site and a DR site. The DC holds application and data services, network devices, and syslog, NTP and config backup. The DR site holds a Terraform-built VM fleet, Kustomize service manifests, Redis and MinIO front-ends, and a syslog and NTP baseline. The sites are joined by OSPF routing failover and an IPsec VPN, and both feed a shared monitoring and log pipeline (Zabbix over SNMPv3, Logstash to Kibana). Automatic DC-to-DR takeover is marked as planned, not executed.",
     },
     technologies: ["VMware ESXi", "Terraform", "Kustomize", "Kubernetes", "Redis", "MinIO", "rsyslog", "chrony", "Zabbix", "SNMPv3", "Logstash", "Kibana", "FortiGate", "OSPF", "IPsec"],
     contribution: [
@@ -532,12 +533,14 @@ export const projects: Project[] = [
       "Central syslog, NTP and configuration backup for both sites",
       "Zabbix monitoring, and FortiGate policy for monitoring and admin access across sites",
       "DR firewall policy items within the existing DMZ/MZ segmentation",
-      "Failover and backup-VPN change plans (documented, not yet executed)",
+      "OSPF routing failover between the sites and the IPsec backup-site VPN",
+      "The automatic takeover change plan (documented, not yet executed)",
     ],
     outcome: [
       "The DR site runs with documented services and an operations guide.",
       "Device logs and configurations from both sites are searchable and recoverable from one place.",
-      "Failover is written down as phased change plans with manual failback, so it can be reviewed before it is executed.",
+      "OSPF failover and an IPsec VPN connect the two sites for backup-site communication and disaster recovery.",
+      "Automatic takeover is written down as a phased change plan with manual failback, so it can be reviewed before it is executed.",
     ],
   },
   {
