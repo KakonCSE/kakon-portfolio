@@ -91,6 +91,17 @@ export const credentials: Credential[] = [
 
   // Courses and training (completion certificates from training providers).
   {
+    // KodeKloud course-completion certificate. This is not the CNCF CKA exam credential.
+    id: "kodekloud-cka-course",
+    code: "CKA course",
+    name: "Certified Kubernetes Administrator (CKA) course",
+    issuer: "KodeKloud",
+    mark: "KK",
+    kind: "course",
+    issued: "2026-02-12",
+    credentialId: { label: "Certificate ID", value: "eed8f348-0b94-48c8-aded-be9d77276e53" },
+  },
+  {
     id: "apisec-fundamentals",
     code: "API Security",
     name: "API Security Fundamentals '25",
