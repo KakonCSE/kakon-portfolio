@@ -5,7 +5,7 @@
  * (see the content-verification report kept outside this repository).
  */
 
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://kakonray.vercel.app").replace(/\/$/, "");
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://kakon-portfolio.vercel.app").replace(/\/$/, "");
 
 export const person = {
   name: "Kakon Ray",
