@@ -26,7 +26,7 @@ export const person = {
 } as const;
 
 export const description =
-  "Kakon Ray, DevOps Engineer III. Infrastructure as code, Kubernetes, DC/DR, observability and core networking (BGP/OSPF) for production fintech infrastructure.";
+  "Kakon Ray, DevOps Engineer III: platform engineering, Kubernetes, infrastructure as code, CI/CD, automation and observability for production infrastructure.";
 
 export type SectionDef = {
   /** DOM id and URL fragment. */

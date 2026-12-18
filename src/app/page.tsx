@@ -18,6 +18,11 @@ import SideIndex from "@/components/shell/SideIndex";
 
 const PAGE = `${person.handle}(${person.manSection})`;
 
+/** Joins facts with " · ", gluing each dot to the item before it so a wrapped line never starts with one. */
+function facts(items: string[]): string {
+  return items.join("\u00a0· ");
+}
+
 function S({ id, children }: { id: string; children: React.ReactNode }) {
   const s = sectionById(id);
   return (
@@ -152,17 +157,25 @@ export default function Home() {
             </p>
             <dl className="kv kv-facts">
               <dt>role</dt>
-              <dd>
-                {person.title} · {person.employer}
-              </dd>
+              <dd>{facts([person.title, person.employer])}</dd>
               <dt>experience</dt>
               <dd>8+ years of combined experience across infrastructure engineering and operations</dd>
               <dt>focus</dt>
-              <dd>DevOps · Platform Engineering · Kubernetes · Infrastructure as Code · CI/CD · Automation · Observability</dd>
+              <dd>
+                {facts([
+                  "DevOps",
+                  "Platform Engineering",
+                  "Kubernetes",
+                  "Infrastructure as Code",
+                  "CI/CD",
+                  "Automation",
+                  "Observability",
+                ])}
+              </dd>
               <dt>expertise</dt>
-              <dd>Production Infrastructure · Linux · DC/DR · High Availability · Network Security</dd>
+              <dd>{facts(["Production Infrastructure", "Linux", "DC/DR", "High Availability", "Network Security"])}</dd>
               <dt>foundation</dt>
-              <dd>Core Networking · Routing · Switching · Infrastructure Operations</dd>
+              <dd>{facts(["Core Networking", "Routing", "Switching", "Infrastructure Operations"])}</dd>
               <dt>location</dt>
               <dd>
                 {person.location} ({person.timezone})
