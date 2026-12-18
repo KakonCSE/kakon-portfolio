@@ -5,6 +5,28 @@
  */
 
 export const diagrams = {
+  "f5-edge-waf": String.raw`
+     public HTTPS clients
+              │
+              ▼
+     ┌─────────────────┐
+     │ edge router     │◀── cutover and rollback: one forwarding rule
+     └────────┬────────┘
+              ▼
+┌──────────────────── F5 BIG-IP VE · L7 virtual ─────────────────────┐
+│ TLS termination   client-SSL profiles, chosen by SNI               │
+│ WAF               transparent: signatures · protocol · allow-lists │
+│ host routing      data group (host → pool) + iRule                 │
+└─────────────┬─────────────────────────────────────┬────────────────┘
+              │ most hosts                          │ hosts that need
+              ▼                                     ▼ Traefik behaviour
+       ┌────────────────────┐               ┌────────────────────────┐
+       │ backend pools      │               │ Traefik, unchanged     │
+       │ direct, plain HTTP │               │ re-encrypt fallback    │
+       └────────────────────┘               └────────────────────────┘
+
+ WAF in log-only mode while false positives are tuned; blocking is next
+`.slice(1, -1),
   "banking-dc-dr": String.raw`
 ┌─────────── DC site ───────────┐   ┌─────────── DR site ───────────┐
 │ application & data services   │   │ VM fleet          (Terraform) │

@@ -31,6 +31,48 @@ export type Project = {
 
 export const projects: Project[] = [
   {
+    slug: "f5-edge-waf",
+    name: "F5 BIG-IP Edge Proxy and WAF",
+    summary: "Public HTTPS moved onto an F5 BIG-IP as an L7 proxy with a log-only WAF, built with Ansible and reversible with one router rule.",
+    org: "Polygon Technology",
+    period: "2026",
+    status: [
+      { kind: "implemented", label: "implemented" },
+      { kind: "planned", label: "WAF blocking: planned" },
+    ],
+    overview:
+      "A temporary move of all public HTTPS traffic from a Traefik reverse proxy to an F5 BIG-IP Virtual Edition on Proxmox, so that a web application firewall could inspect real traffic. TLS terminates on the F5, requests are routed by hostname to the same backends as before, and the WAF runs in transparent (log-only) mode while it is tuned.",
+    challenge:
+      "Several hundred public hostnames sat behind one Traefik instance with no web application firewall in front of them. Putting a WAF in the path meant terminating TLS in a new place without breaking any of those sites, without changing Traefik, and without making the change hard to undo.",
+    solution: [
+      "Deployed the BIG-IP VE virtual machine on Proxmox with an Ansible playbook, since the image supports neither cloud-init nor template cloning",
+      "Built a WAF baseline policy (F5 Advanced WAF / ASM) in transparent mode: attack signatures, HTTP protocol compliance, method and file-type allow-lists, and policy learning",
+      "Wrote an Ansible role with separate extract, build, validate, cutover and rollback phases; the build creates only new F5 objects, so live traffic is untouched until cutover",
+      "Extracted routes and certificates from Traefik read-only, then built client-SSL profiles, per-backend pools, a host-to-pool data group and routing iRules on the F5",
+      "Kept Traefik as a re-encrypting fallback pool for hosts that rely on its middlewares, path routing or HTTPS backends, so they behave exactly as before",
+      "Checked every host against a baseline response matrix before cutover; the cutover is one router forwarding rule, and so is the rollback",
+    ],
+    diagram: {
+      key: "f5-edge-waf",
+      caption: "One L7 virtual in front of every public HTTPS host. Traefik stays as the fallback.",
+      description:
+        "Diagram: public HTTPS clients reach an edge router, where one forwarding rule does both the cutover and the rollback. Traffic goes to an F5 BIG-IP VE L7 virtual that terminates TLS (client-SSL profiles chosen by SNI), runs a transparent WAF (signatures, protocol compliance, allow-lists) and routes by hostname through a data group and an iRule. Most hosts go straight to backend pools over plain HTTP; hosts that need Traefik behaviour go to the unchanged Traefik as a re-encrypting fallback. The WAF is in log-only mode while false positives are tuned; blocking is the next step.",
+    },
+    technologies: ["F5 BIG-IP LTM", "F5 Advanced WAF (ASM)", "iRules", "iControl REST", "Ansible", "Proxmox VE", "Traefik", "MikroTik RouterOS", "TLS / SNI"],
+    contribution: [
+      "Design: a new L7 virtual beside the existing path, a router-level cutover, and Traefik kept unchanged as fallback",
+      "BIG-IP VE deployment, the WAF baseline policy and the Ansible cutover role",
+      "Validation, the cutover itself, and later host additions",
+      "WAF event-log audit separating false positives from real attack probes, with the fix list for blocking mode",
+      "Runbooks and incident write-ups for the cutover and the WAF",
+    ],
+    outcome: [
+      "Public HTTPS runs through the F5 with TLS termination and host routing, and Traefik is still in place, unchanged, as the fallback.",
+      "The WAF sees real traffic. The first audit showed most flagged requests were false positives (CORS preflights, file-type gaps), separated them from genuine remote-code-execution and env-file probes, and produced the fix list for blocking mode.",
+      "Two post-change incidents were traced to root cause and written up: ARP disabled on a virtual address, and a backend that auto-banned the F5's SNAT address.",
+    ],
+  },
+  {
     slug: "banking-dc-dr",
     name: "Banking DC/DR Infrastructure",
     summary: "DR site build-out, network operations services and failover planning for a banking platform's data centres.",

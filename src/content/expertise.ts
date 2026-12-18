@@ -106,12 +106,13 @@ export const domains: Domain[] = [
         title: "Network Security",
         lead: "Segmentation, firewall policy and encrypted transport for enterprise clients and production sites.",
         points: [
+          "F5 BIG-IP in front of public HTTPS: TLS termination, host-routing iRules and a transparent-mode WAF (Advanced WAF / ASM)",
           "FortiGate policy changes for cross-site administrative access and monitoring in DC and DR",
           "DR firewall policy items within an existing DMZ/MZ segmentation",
           "IPsec site-to-site VPNs and L2/L3 point-to-point and multipoint paths for enterprise clients on Cisco and MikroTik",
           "MikroTik bandwidth control (simple queues, PCQ), site blocking and loop prevention",
         ],
-        stack: ["FortiGate", "IPsec", "ACLs", "MikroTik", "Cisco"],
+        stack: ["F5 BIG-IP", "FortiGate", "IPsec", "ACLs", "MikroTik", "Cisco"],
       },
       {
         id: "dc-dr-resilience",
