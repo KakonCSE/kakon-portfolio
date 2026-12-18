@@ -5,7 +5,6 @@ import { domains } from "@/content/expertise";
 import { projects } from "@/content/projects";
 import { SITE_URL, description, person, sectionById } from "@/content/site";
 import { buildCommands, mainSections } from "@/lib/commands";
-import { monthYear, yearsSince } from "@/lib/format";
 import Credentials from "@/components/man/Credentials";
 import Hero from "@/components/man/Hero";
 import History from "@/components/man/History";
@@ -18,7 +17,6 @@ import { HelpFlag } from "@/components/shell/ShellButtons";
 import SideIndex from "@/components/shell/SideIndex";
 
 const PAGE = `${person.handle}(${person.manSection})`;
-const CAREER_START = "2018-08";
 
 function S({ id, children }: { id: string; children: React.ReactNode }) {
   const s = sectionById(id);
@@ -79,7 +77,6 @@ function jsonLd() {
 }
 
 export default function Home() {
-  const years = yearsSince(CAREER_START);
   return (
     <ManShell page={PAGE} sections={mainSections} commands={buildCommands({ onHome: true })}>
       <ManStrip as="header" className="man-header" left="KAKON_RAY(8)" center="System Manager's Manual" right="KAKON_RAY(8)" />
@@ -135,29 +132,37 @@ export default function Home() {
 
           <S id="description">
             <p>
-              I began my career in the network operations rooms of Bangladeshi ISPs and IIGs. Seven years of BGP and
-              OSPF on Juniper, Cisco and MikroTik, DDoS and RTBH handling, and leading an NMC team taught me how
-              production networks fail and how to restore them under pressure.
+              I build and operate production infrastructure with a focus on DevOps, automation, and platform
+              reliability.
             </p>
             <p>
-              Today I am a <em>{person.title}</em> at <em>{person.employer}</em>, working on production fintech
-              infrastructure for banking clients: infrastructure as code, Kubernetes, DC and DR environments,
-              observability and network security.
+              Currently a <em>{person.title}</em> at <em>{person.employer}</em>, I work across Kubernetes, Infrastructure
+              as Code, CI/CD, Linux systems, observability, and security, supporting production fintech workloads and
+              enterprise infrastructure across Data Center and Disaster Recovery environments.
             </p>
             <p>
-              Because I come from networking, I can follow a problem from the application down to the packet path.
+              My engineering experience spans the full infrastructure stack—from network architecture and security to
+              server provisioning, container orchestration, deployment automation, and operational monitoring. Having
+              worked extensively in ISP and IIG network operations, I bring a strong understanding of how systems
+              communicate, how infrastructure fails, and how to restore services under pressure.
+            </p>
+            <p>
+              I focus on building infrastructure that is automated, observable, secure, resilient, and
+              repeatable—systems that teams can confidently deploy, operate, and maintain.
             </p>
             <dl className="kv kv-facts">
               <dt>role</dt>
               <dd>
-                {person.title}, {person.employer}
+                {person.title} · {person.employer}
               </dd>
               <dt>experience</dt>
-              <dd>
-                {years}+ years in infrastructure, since {monthYear(CAREER_START)}; seven of them in core networking
-              </dd>
+              <dd>8+ years of combined experience across infrastructure engineering and operations</dd>
               <dt>focus</dt>
-              <dd>IaC · Kubernetes · DC/DR · observability · network security</dd>
+              <dd>DevOps · Platform Engineering · Kubernetes · Infrastructure as Code · CI/CD · Automation · Observability</dd>
+              <dt>expertise</dt>
+              <dd>Production Infrastructure · Linux · DC/DR · High Availability · Network Security</dd>
+              <dt>foundation</dt>
+              <dd>Core Networking · Routing · Switching · Infrastructure Operations</dd>
               <dt>location</dt>
               <dd>
                 {person.location} ({person.timezone})

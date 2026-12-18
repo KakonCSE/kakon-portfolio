@@ -87,7 +87,7 @@ export const domains: Domain[] = [
     id: "networking",
     title: "Networking",
     hint: "bgp, ospf, firewalls, vpn",
-    lead: "Seven years in ISP and IIG network operations, from first-line support to leading a network management centre, and now network operations for fintech data centres.",
+    lead: "ISP and IIG network operations, from first-line support to leading a network management centre, and now network operations for fintech data centres.",
     practices: [
       {
         id: "core-networking",

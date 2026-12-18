@@ -525,12 +525,12 @@ export const projects: Project[] = [
   {
     slug: "network-engineering",
     name: "Network Infrastructure Engineering",
-    summary: "Core IIG/ISP backbone operations and enterprise network delivery, across seven years in Bangladesh's ISP sector.",
+    summary: "Core IIG/ISP backbone operations and enterprise network delivery in Bangladesh's ISP sector.",
     org: "STARDUST Telecom · Agni Systems · FastTrack BD NET",
     period: "2018 – 2025",
     status: [{ kind: "operated", label: "production operations" }],
     overview:
-      "Seven years in ISP and IIG networks: first- and second-level support, enterprise connectivity and VPN delivery, and finally leading the network management centre (NMC) for a core IIG/ISP backbone.",
+      "Work across ISP and IIG networks: first- and second-level support, enterprise connectivity and VPN delivery, and finally leading the network management centre (NMC) for a core IIG/ISP backbone.",
     challenge:
       "A core backbone has to stay up while it carries traffic for downstream ISPs and enterprises, through link faults, upstream problems and DDoS attacks.",
     solution: [
