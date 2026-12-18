@@ -34,6 +34,7 @@ export type Credential = {
   };
 };
 
+// The MikroTik certificates (MTCRE, MTCNA) are listed without an expiry date by the owner's choice.
 export const credentials: Credential[] = [
   {
     id: "rhcsa",
@@ -65,7 +66,6 @@ export const credentials: Credential[] = [
     mark: "MT",
     kind: "certification",
     issued: "2023-09-23",
-    expires: "2026-09-23",
     credentialId: { label: "Certificate no.", value: "2309RE3363" },
     verify: { url: "https://mikrotik.com/certificates", host: "mikrotik.com", lookup: true },
   },
@@ -87,9 +87,6 @@ export const credentials: Credential[] = [
     issuer: "MikroTik",
     mark: "MT",
     kind: "certification",
-    // Not on the certificate itself: the number's YYMM prefix (2302) dates it to February 2023, the same pattern as
-    // MTCRE (2309 = 2023-09), and MikroTik certificates are valid for three years, as MTCRE's recorded expiry shows.
-    expires: "2026-02",
     credentialId: { label: "Certificate no.", value: "2302NA3589" },
     verify: { url: "https://mikrotik.com/certificates", host: "mikrotik.com", lookup: true },
   },

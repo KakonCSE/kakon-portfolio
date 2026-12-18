@@ -286,7 +286,7 @@ export const projects: Project[] = [
         ],
         beyond: [
           "The Paperless Samadhan application and its business logic were developed by the product engineering team. This case study covers the infrastructure only.",
-          "Platform services on the virtual machines, such as Kubernetes, databases and messaging, were built with the wider team and are outside this case study.",
+          "Platform services on the virtual machines, such as Kubernetes and messaging, were built with the wider team and are outside this case study. The PostgreSQL clusters are covered in database-platform(7).",
         ],
       },
       stack: [
@@ -345,6 +345,52 @@ export const projects: Project[] = [
       "Public HTTPS runs through the F5 with TLS termination and host routing, and Traefik is still in place, unchanged, as the fallback.",
       "The WAF sees real traffic. The first audit showed most flagged requests were false positives (CORS preflights, file-type gaps), separated them from genuine remote-code-execution and env-file probes, and produced the fix list for blocking mode.",
       "Two post-change incidents were traced to root cause and written up: ARP disabled on a virtual address, and a backend that auto-banned the F5's SNAT address.",
+    ],
+  },
+  {
+    slug: "database-platform",
+    name: "Database Platform: PostgreSQL, MySQL and ClusterControl",
+    metaTitle: "PostgreSQL, MySQL and ClusterControl",
+    summary: "PostgreSQL and MySQL replication clusters under ClusterControl, with HA proxies, backups, point-in-time recovery and DC-to-DR replication.",
+    org: "Polygon Technology",
+    period: "2026",
+    status: [
+      { kind: "implemented", label: "implemented" },
+      { kind: "planned", label: "DR failover drill: planned" },
+    ],
+    overview:
+      "Database work in two places. For the Zaytoon FinTech platform: PostgreSQL 16 clusters at the DC and DR sites, deployed through ClusterControl, fronted by pgpool-II, backed up with pgBackRest and replicated from DC to DR. For Polygon's on-premises infrastructure: a MySQL 8.4 replication cluster under ClusterControl, ProxySQL in front of it, and one backup service for both MySQL and PostgreSQL.",
+    challenge:
+      "Each cluster had to survive the loss of a node and be recoverable to a point in time, and it had to be built from code rather than by clicking through a management UI. The fintech data also needed a current copy at the DR site, without tying commit latency to the inter-site link and without any chance of two primaries.",
+    solution: [
+      "Deployed PostgreSQL 16 streaming-replication clusters at the DC and DR sites with Ansible, driving the ClusterControl controller through its s9s CLI from install to a healthy cluster, plus a guard that re-encrypts the postgres password as SCRAM where ClusterControl leaves it as MD5",
+      "Put a pgpool-II pair with watchdog and a floating virtual IP in front of each cluster, so applications use one address and reads are load-balanced",
+      "Set up pgBackRest with systemd timers: a daily full and an hourly incremental backup to S3-compatible object storage, a 7-day retention window, and continuous WAL archiving for point-in-time recovery",
+      "Rebuilt the DR nodes as asynchronous streaming standbys of the DC primary, with one replication slot per standby and a cap on retained WAL, so a short link outage does not need a rebuild and a long one cannot fill the primary's disk",
+      "Kept cross-site promotion manual: fence the DC first, promote at DR, then fail back with pg_rewind once the data has flowed back. ClusterControl's automatic recovery handles node loss within a site only",
+      "Installed ClusterControl for Polygon's own infrastructure with an Ansible playbook on the Severalnines role, and ran the MySQL 8.4 GTID cluster under it: rebuilt a replica, upgraded every node in a rolling upgrade (replicas first, primary last) and fixed a binary-log retention of seconds to seven days",
+      "Deployed ProxySQL 3.0 with Ansible from templates, with read/write routing that follows each server's read_only flag, so a switchover moves writes without a config change",
+      "Built a backup manager in Go: one service that backs up MySQL and PostgreSQL on cron schedules to local disk or MinIO, with a web UI to browse, download, restore and schedule backups and follow live logs",
+    ],
+    diagram: {
+      key: "database-platform",
+      caption: "Replicated clusters behind a proxy, backed up for point-in-time recovery. DR promotion is manual.",
+      description:
+        "Diagram in two parts. Zaytoon FinTech, PostgreSQL 16: applications connect through a pgpool-II pair at each site, with watchdog, a floating virtual IP and read load balancing. At the DC site a primary streams to replicas, deployed and auto-recovered by ClusterControl, and streams WAL asynchronously to standbys at the DR site, which are promoted by hand only. pgBackRest takes a daily full backup, hourly incrementals and a continuous WAL archive to S3-compatible object storage, kept for a 7-day point-in-time recovery window. Polygon on-premises, MySQL 8.4 under ClusterControl: applications connect through ProxySQL, which routes writes by each server's read_only flag, to a primary with GTID replicas. A Go service backs up MySQL and PostgreSQL to local disk or MinIO.",
+    },
+    technologies: ["PostgreSQL 16", "MySQL 8.4", "ClusterControl", "s9s CLI", "pgpool-II", "pgBackRest", "ProxySQL", "MinIO", "Ansible", "Go", "systemd"],
+    contribution: [
+      "Design and build of the Zaytoon PostgreSQL clusters, pgpool-II, pgBackRest backups and DC-to-DR replication",
+      "The failover and failback procedure for the PostgreSQL sites",
+      "ClusterControl installation and operation of the MySQL cluster: replica rebuild, rolling upgrade, retention and disk fixes",
+      "ProxySQL deployment and the Go backup manager",
+      "Runbooks: health checks, the rolling upgrade, and known ClusterControl issues with their workarounds",
+    ],
+    outcome: [
+      "PostgreSQL at both Zaytoon sites is built from code, with hourly backups and point-in-time recovery anywhere in a 7-day window.",
+      "The MySQL cluster runs one version on every node after the rolling upgrade, with replicas in sync throughout, and keeps seven days of binary logs for point-in-time recovery.",
+      "Known ClusterControl problems, such as a replica job that reports failure after the replica was built correctly, are written down with their workarounds, so the next rebuild starts from a known procedure.",
+      "A DC-to-DR failover drill is planned. Until it runs, cross-site failover is a written procedure, not a tested one.",
     ],
   },
   {

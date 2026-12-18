@@ -27,6 +27,28 @@ export const diagrams = {
 
  WAF in log-only mode while false positives are tuned; blocking is next
 `.slice(1, -1),
+  "database-platform": String.raw`
+ Zaytoon FinTech · PostgreSQL 16
+              applications
+                   │
+                   ▼
+     ┌──────────────────────────┐
+     │ pgpool-II pair, per site │  watchdog · floating VIP · read balancing
+     └─────────────┬────────────┘
+                   ▼
+┌─────────────── DC site ───────────────┐  async   ┌──── DR site ─────┐
+│ primary ──▶ streaming replicas        │───WAL───▶│ standbys         │
+│ ClusterControl: deploy · auto-recover │          │ manual promotion │
+└───────────────────┬───────────────────┘          └──────────────────┘
+                    │ pgBackRest: full daily · incremental hourly · WAL
+                    ▼
+     S3-compatible object storage · 7-day window · point-in-time recovery
+
+ Polygon on-premises · MySQL 8.4 under ClusterControl
+ apps ──▶ ProxySQL ──▶ primary ──GTID──▶ replicas
+          routes writes by each server's read_only flag
+ backups: a Go service for MySQL and PostgreSQL, to local disk or MinIO
+`.slice(1, -1),
   "zaytoon-dr-services": String.raw`
 ┌─────────── DC site ───────────┐   ┌─────────── DR site ───────────┐
 │ application & data services   │   │ VM fleet          (Terraform) │

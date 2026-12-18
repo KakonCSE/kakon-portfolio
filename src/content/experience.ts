@@ -26,6 +26,8 @@ export const experience: Job[] = [
       "Automated host bootstrap and RKE2 cluster setup with Ansible, delivering a UAT Kubernetes platform from inventory to cluster",
       "Designed and deployed the DC and DR infrastructure for a FinTech platform: redundant Cisco routing and switching, FortiGate HA pairs, physical servers on VMware ESXi, and a separate UAT environment",
       "Built out the DR site: Kustomize service manifests, Redis and MinIO front-end configuration, and an operations README",
+      "Built the database layer for a FinTech platform: PostgreSQL 16 clusters through ClusterControl, pgpool-II, pgBackRest backups with point-in-time recovery, and DC-to-DR streaming replication",
+      "Installed ClusterControl and ran a MySQL 8.4 replication cluster under it, with ProxySQL in front and a Go backup service for MySQL and PostgreSQL",
       "Designed and deployed network operations for DC and DR: syslog, NTP, daily config backups, a Logstash/Kibana pipeline and Zabbix 8.0 over SNMPv3",
       "Moved public HTTPS onto an F5 BIG-IP VE as an L7 proxy with a transparent WAF, through an Ansible role with validate, cutover and one-rule rollback phases",
       "Authored Ansible automation for a banking client's UAT, with preflight, validation, security-audit and rollback playbooks",
