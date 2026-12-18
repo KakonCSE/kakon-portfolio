@@ -12,109 +12,62 @@ import { diagrams, type DiagramKey } from "./diagrams";
 
 export type StatusKind = "implemented" | "contribution" | "planned" | "operated";
 
-export type Project = {
+type ProjectBase = {
   slug: string;
   name: string;
+  /** Shorter name for the browser tab and search results, when `name` is long. */
+  metaTitle?: string;
   /** One line, used in the NAME line and in listings. */
   summary: string;
   org: string;
   period: string;
   status: { kind: StatusKind; label: string }[];
+  /** Highlighted and marked as featured in the home page list. Order follows the `projects` array. */
+  featured?: boolean;
   overview: string;
+  technologies: string[];
+};
+
+/** The standard project page: challenge, solution, ASCII architecture sketch, contribution, outcome. */
+export type StandardProject = ProjectBase & {
+  caseStudy?: undefined;
   challenge: string;
   solution: string[];
   diagram: { key: DiagramKey; caption: string; description: string };
-  technologies: string[];
   contribution: string[];
   outcome: string[];
 };
 
+/** Drawn, sanitized architecture diagrams for case studies (components in components/man). */
+export type CaseStudyDiagram = "dc-dr" | "onboarding";
+
+/**
+ * A long-form case study with its own sections and a drawn architecture diagram.
+ * Optional sections are left out of the page when absent: only write the ones the source supports.
+ * Keeps personal work (`role.mine`) apart from team work (`role.team`) and the wider project (`role.beyond`).
+ */
+export type CaseStudy = {
+  diagram: CaseStudyDiagram;
+  context: string[];
+  requirements?: string[];
+  challenges?: string[];
+  architecture: string[];
+  primary?: string[];
+  dr?: string[];
+  network: string[];
+  security?: string[];
+  compute: string[];
+  ha?: string[];
+  role: { mine: string[]; team?: string[]; beyond: string[] };
+  stack: { group: string; items: string[] }[];
+  outcomes: string[];
+};
+
+export type CaseStudyProject = ProjectBase & { caseStudy: CaseStudy };
+
+export type Project = StandardProject | CaseStudyProject;
+
 export const projects: Project[] = [
-  {
-    slug: "f5-edge-waf",
-    name: "F5 BIG-IP Edge Proxy and WAF",
-    summary: "Public HTTPS moved onto an F5 BIG-IP as an L7 proxy with a log-only WAF, built with Ansible and reversible with one router rule.",
-    org: "Polygon Technology",
-    period: "2026",
-    status: [
-      { kind: "implemented", label: "implemented" },
-      { kind: "planned", label: "WAF blocking: planned" },
-    ],
-    overview:
-      "A temporary move of all public HTTPS traffic from a Traefik reverse proxy to an F5 BIG-IP Virtual Edition on Proxmox, so that a web application firewall could inspect real traffic. TLS terminates on the F5, requests are routed by hostname to the same backends as before, and the WAF runs in transparent (log-only) mode while it is tuned.",
-    challenge:
-      "Several hundred public hostnames sat behind one Traefik instance with no web application firewall in front of them. Putting a WAF in the path meant terminating TLS in a new place without breaking any of those sites, without changing Traefik, and without making the change hard to undo.",
-    solution: [
-      "Deployed the BIG-IP VE virtual machine on Proxmox with an Ansible playbook, since the image supports neither cloud-init nor template cloning",
-      "Built a WAF baseline policy (F5 Advanced WAF / ASM) in transparent mode: attack signatures, HTTP protocol compliance, method and file-type allow-lists, and policy learning",
-      "Wrote an Ansible role with separate extract, build, validate, cutover and rollback phases; the build creates only new F5 objects, so live traffic is untouched until cutover",
-      "Extracted routes and certificates from Traefik read-only, then built client-SSL profiles, per-backend pools, a host-to-pool data group and routing iRules on the F5",
-      "Kept Traefik as a re-encrypting fallback pool for hosts that rely on its middlewares, path routing or HTTPS backends, so they behave exactly as before",
-      "Checked every host against a baseline response matrix before cutover; the cutover is one router forwarding rule, and so is the rollback",
-    ],
-    diagram: {
-      key: "f5-edge-waf",
-      caption: "One L7 virtual in front of every public HTTPS host. Traefik stays as the fallback.",
-      description:
-        "Diagram: public HTTPS clients reach an edge router, where one forwarding rule does both the cutover and the rollback. Traffic goes to an F5 BIG-IP VE L7 virtual that terminates TLS (client-SSL profiles chosen by SNI), runs a transparent WAF (signatures, protocol compliance, allow-lists) and routes by hostname through a data group and an iRule. Most hosts go straight to backend pools over plain HTTP; hosts that need Traefik behaviour go to the unchanged Traefik as a re-encrypting fallback. The WAF is in log-only mode while false positives are tuned; blocking is the next step.",
-    },
-    technologies: ["F5 BIG-IP LTM", "F5 Advanced WAF (ASM)", "iRules", "iControl REST", "Ansible", "Proxmox VE", "Traefik", "MikroTik RouterOS", "TLS / SNI"],
-    contribution: [
-      "Design: a new L7 virtual beside the existing path, a router-level cutover, and Traefik kept unchanged as fallback",
-      "BIG-IP VE deployment, the WAF baseline policy and the Ansible cutover role",
-      "Validation, the cutover itself, and later host additions",
-      "WAF event-log audit separating false positives from real attack probes, with the fix list for blocking mode",
-      "Runbooks and incident write-ups for the cutover and the WAF",
-    ],
-    outcome: [
-      "Public HTTPS runs through the F5 with TLS termination and host routing, and Traefik is still in place, unchanged, as the fallback.",
-      "The WAF sees real traffic. The first audit showed most flagged requests were false positives (CORS preflights, file-type gaps), separated them from genuine remote-code-execution and env-file probes, and produced the fix list for blocking mode.",
-      "Two post-change incidents were traced to root cause and written up: ARP disabled on a virtual address, and a backend that auto-banned the F5's SNAT address.",
-    ],
-  },
-  {
-    slug: "banking-dc-dr",
-    name: "Banking DC/DR Infrastructure",
-    summary: "DR site build-out, network operations services and failover planning for a banking platform's data centres.",
-    org: "Polygon Technology",
-    period: "2026",
-    status: [
-      { kind: "contribution", label: "team contribution" },
-      { kind: "planned", label: "failover: planned" },
-    ],
-    overview:
-      "Infrastructure for a banking platform that runs across a primary data centre (DC) and a disaster-recovery site (DR). The work was shared across an infrastructure team. This page covers my part of it.",
-    challenge:
-      "A DR site is only useful if it is built to the same standard as the primary site, can be observed from the same place, and has a written plan for taking over. The DR site needed its VM fleet and services built out, both sites needed shared time, logging and configuration backup, and failover needed a plan that could be reviewed before anything changed.",
-    solution: [
-      "Provisioned the DR virtual machine fleet with Terraform on standalone ESXi hosts",
-      "Wrote Kustomize service manifests for the DR site, with Redis and MinIO front-end configuration",
-      "Added central syslog and chrony NTP to the DC and DR baselines",
-      "Deployed daily switch and firewall configuration backups and a Logstash/Kibana pipeline for network devices",
-      "Deployed Zabbix 8.0 with SNMPv3 polling across both sites",
-      "Wrote the DC-DR OSPF failover, automatic takeover and IPsec backup-site VPN plans as phased changes with manual failback",
-    ],
-    diagram: {
-      key: "banking-dc-dr",
-      caption: "Two sites, one monitoring and log pipeline. Failover paths are documented plans.",
-      description:
-        "Diagram: a DC site and a DR site. The DC holds application and data services, network devices, and syslog, NTP and config backup. The DR site holds a Terraform-built VM fleet, Kustomize service manifests, Redis and MinIO front-ends, and a syslog and NTP baseline. Both sites feed a shared monitoring and log pipeline (Zabbix over SNMPv3, Logstash to Kibana). OSPF failover, DC-to-DR takeover and an IPsec backup VPN are marked as planned, not executed.",
-    },
-    technologies: ["VMware ESXi", "Terraform", "Kustomize", "Kubernetes", "Redis", "MinIO", "rsyslog", "chrony", "Zabbix", "SNMPv3", "Logstash", "Kibana", "FortiGate", "OSPF", "IPsec"],
-    contribution: [
-      "DR VM fleet and service manifests",
-      "Operations README for the running DR site",
-      "Central syslog, NTP and configuration backup for both sites",
-      "Zabbix monitoring, and FortiGate policy for monitoring and admin access across sites",
-      "DR firewall policy items within the existing DMZ/MZ segmentation",
-      "Failover and backup-VPN change plans (documented, not yet executed)",
-    ],
-    outcome: [
-      "The DR site runs with documented services and an operations guide.",
-      "Device logs and configurations from both sites are searchable and recoverable from one place.",
-      "Failover is written down as phased change plans with manual failback, so it can be reviewed before it is executed.",
-    ],
-  },
   {
     slug: "kubernetes-platform",
     name: "Kubernetes Platform Engineering",
@@ -248,6 +201,300 @@ export const projects: Project[] = [
     ],
   },
   {
+    slug: "zaytoon-dc-dr",
+    name: "Zaytoon Paperless Samadhan — FinTech Infrastructure Deployment (DC/DR)",
+    metaTitle: "Zaytoon Paperless Samadhan DC/DR Infrastructure",
+    summary:
+      "Network, firewall, server and virtualization infrastructure for a FinTech platform, across a primary data centre and a disaster-recovery site.",
+    org: "Polygon Technology",
+    period: "2026",
+    featured: true,
+    status: [{ kind: "implemented", label: "deployed" }],
+    overview:
+      "Infrastructure for Zaytoon Fintech's Paperless Samadhan platform, running across a primary data centre (DC) and a disaster-recovery (DR) site. I designed and deployed the infrastructure layer: edge routing, firewalls, switching, physical servers, virtualization and the UAT environment. The application itself was built by the product engineering team.",
+    technologies: [
+      "FortiGate HA",
+      "Cisco routing",
+      "Cisco switching",
+      "VMware ESXi",
+      "GSLB",
+      "HSRP",
+      "OSPF",
+      "BGP",
+      "Dell PowerEdge",
+      "HPE ProLiant",
+    ],
+    caseStudy: {
+      diagram: "dc-dr",
+      context: [
+        "Paperless Samadhan is a digital financial services platform: paperless customer onboarding with eKYC, agent and merchant apps, and payment and settlement services.",
+        "As a financial service it needs a production site, a disaster-recovery site that can serve the platform when the primary is unavailable, and a UAT environment kept apart from production, with network segmentation suited to financial data.",
+      ],
+      challenges: [
+        "Two sites in different facilities had to operate as one platform, joined by a private inter-site link and each with its own upstream connectivity.",
+        "At the primary site, routers, firewalls and switches each needed a redundant pair, cabled so that traffic has a second path through every tier.",
+        "Production, UAT and management traffic had to be kept apart, with security zones enforced on the firewalls.",
+        "Servers from two hardware vendors had to be installed, connected to both switches and brought into one virtualization layer.",
+        "Every link and path had to be validated end to end before the platform went live.",
+      ],
+      architecture: [
+        "Both sites follow the same layered design: edge routing, a firewall HA pair, a redundant switch pair, and physical servers running virtual machines.",
+        "GSLB steers client traffic between the sites: the primary DC is priority 1 and the DR site priority 2.",
+        "A private L3 link joins the edge routers of the two sites, carried over a primary and a backup circuit.",
+        "Each tier is cross-connected to both devices in the next tier, so traffic has a second path through the stack.",
+        "UAT runs in the primary DC as a separate segment with its own firewall, server and virtual machines.",
+      ],
+      primary: [
+        "Two Cisco edge routers, primary and secondary, sharing the gateway through HSRP, with upstream connectivity at the colocation facility and the inter-site circuits to the DR site",
+        "A FortiGate active-passive HA pair, each firewall cabled to both routers",
+        "Two Cisco switches, linked to each other and to both firewalls",
+        "Production compute on Dell PowerEdge and HPE ProLiant servers, each cabled to both switches, running the production virtual machines",
+        "A separate UAT segment with its own FortiGate, server and virtual machines, reached from the edge over a dedicated link",
+      ],
+      dr: [
+        "A Cisco edge router with redundant upstream links and the inter-site link to the primary DC",
+        "A FortiGate active-passive HA pair, cabled to the router and to both switches",
+        "Two Cisco switches, cross-connected with the firewalls",
+        "DR compute on HPE ProLiant servers, each cabled to both switches, running the DR virtual machines",
+        "The same layered design as the primary site, and the priority-2 target in the GSLB design",
+      ],
+      network: [
+        "Configured the edge routers: upstream connectivity, first-hop redundancy (HSRP) at the primary site, and dynamic routing (OSPF) across the inter-site circuits with a preferred and a backup path",
+        "Deployed the FortiGate pairs at both sites in active-passive HA, and the security zones on them: DMZ, application, data, management and UAT",
+        "Cabled router-to-firewall and firewall-to-switch links as cross-connected pairs, so each device has links to both devices in the next tier",
+        "Built the switching layer: a redundant Cisco pair at each site with an inter-switch link, and server ports on both switches",
+        "Placed device and server management interfaces in a dedicated management zone, and put the UAT environment behind its own firewall",
+      ],
+      compute: [
+        "Installed the physical servers at both sites (Dell PowerEdge and HPE ProLiant) and connected each one to both switches",
+        "Deployed VMware ESXi on the hosts and built the virtual machine infrastructure for production, DR and UAT",
+        "Brought up the UAT host and its virtual machines in their own segment",
+        "Validated server networking end to end: links to both switches, VM connectivity through the firewall zones, and reachability across the inter-site link",
+      ],
+      role: {
+        mine: [
+          "Implemented the primary DC and DR infrastructure",
+          "Designed and deployed the network architecture, including primary and DR connectivity",
+          "Configured the edge routers and the redundant WAN connectivity",
+          "Designed the GSLB traffic steering between the DC and DR sites",
+          "Deployed the FortiGate firewalls, their HA configuration and the security segmentation",
+          "Built the redundant Cisco switching layer",
+          "Deployed the physical servers and integrated them into the network",
+          "Set up the virtualization layer and the virtual machine infrastructure",
+          "Deployed the UAT infrastructure and network",
+          "Validated network and server connectivity end to end, and handled troubleshooting, testing and production readiness",
+        ],
+        beyond: [
+          "The Paperless Samadhan application and its business logic were developed by the product engineering team. This case study covers the infrastructure only.",
+          "Platform services on the virtual machines, such as Kubernetes, databases and messaging, were built with the wider team and are outside this case study.",
+        ],
+      },
+      stack: [
+        { group: "Routing", items: ["Cisco IOS XE", "HSRP", "OSPF", "BGP"] },
+        { group: "Security", items: ["FortiGate (FortiOS)", "Active-passive HA", "Security zones"] },
+        { group: "Switching", items: ["Cisco switches", "Cross-connected uplinks"] },
+        { group: "Compute", items: ["Dell PowerEdge", "HPE ProLiant", "VMware ESXi"] },
+        { group: "Traffic steering", items: ["GSLB (DC priority 1, DR priority 2)"] },
+      ],
+      outcomes: [
+        "Both sites are deployed with the same layered design: edge routing, firewall HA, redundant switching and virtualized compute.",
+        "Firewalls run as active-passive HA pairs, and switch and server links are redundant at both sites.",
+        "Production, UAT and management traffic are separated into security zones on the FortiGate pairs.",
+        "The sites are joined by a private inter-site link with a backup path, and the GSLB design defines the order of sites: DC first, DR second.",
+        "The network was validated end to end before go-live, and the as-built design is documented as a network diagram for operations.",
+      ],
+    },
+  },
+  {
+    slug: "f5-edge-waf",
+    name: "F5 BIG-IP Edge Proxy and WAF",
+    summary: "Public HTTPS moved onto an F5 BIG-IP as an L7 proxy with a log-only WAF, built with Ansible and reversible with one router rule.",
+    org: "Polygon Technology",
+    period: "2026",
+    status: [
+      { kind: "implemented", label: "implemented" },
+      { kind: "planned", label: "WAF blocking: planned" },
+    ],
+    overview:
+      "A temporary move of all public HTTPS traffic from a Traefik reverse proxy to an F5 BIG-IP Virtual Edition on Proxmox, so that a web application firewall could inspect real traffic. TLS terminates on the F5, requests are routed by hostname to the same backends as before, and the WAF runs in transparent (log-only) mode while it is tuned.",
+    challenge:
+      "Several hundred public hostnames sat behind one Traefik instance with no web application firewall in front of them. Putting a WAF in the path meant terminating TLS in a new place without breaking any of those sites, without changing Traefik, and without making the change hard to undo.",
+    solution: [
+      "Deployed the BIG-IP VE virtual machine on Proxmox with an Ansible playbook, since the image supports neither cloud-init nor template cloning",
+      "Built a WAF baseline policy (F5 Advanced WAF / ASM) in transparent mode: attack signatures, HTTP protocol compliance, method and file-type allow-lists, and policy learning",
+      "Wrote an Ansible role with separate extract, build, validate, cutover and rollback phases; the build creates only new F5 objects, so live traffic is untouched until cutover",
+      "Extracted routes and certificates from Traefik read-only, then built client-SSL profiles, per-backend pools, a host-to-pool data group and routing iRules on the F5",
+      "Kept Traefik as a re-encrypting fallback pool for hosts that rely on its middlewares, path routing or HTTPS backends, so they behave exactly as before",
+      "Checked every host against a baseline response matrix before cutover; the cutover is one router forwarding rule, and so is the rollback",
+    ],
+    diagram: {
+      key: "f5-edge-waf",
+      caption: "One L7 virtual in front of every public HTTPS host. Traefik stays as the fallback.",
+      description:
+        "Diagram: public HTTPS clients reach an edge router, where one forwarding rule does both the cutover and the rollback. Traffic goes to an F5 BIG-IP VE L7 virtual that terminates TLS (client-SSL profiles chosen by SNI), runs a transparent WAF (signatures, protocol compliance, allow-lists) and routes by hostname through a data group and an iRule. Most hosts go straight to backend pools over plain HTTP; hosts that need Traefik behaviour go to the unchanged Traefik as a re-encrypting fallback. The WAF is in log-only mode while false positives are tuned; blocking is the next step.",
+    },
+    technologies: ["F5 BIG-IP LTM", "F5 Advanced WAF (ASM)", "iRules", "iControl REST", "Ansible", "Proxmox VE", "Traefik", "MikroTik RouterOS", "TLS / SNI"],
+    contribution: [
+      "Design: a new L7 virtual beside the existing path, a router-level cutover, and Traefik kept unchanged as fallback",
+      "BIG-IP VE deployment, the WAF baseline policy and the Ansible cutover role",
+      "Validation, the cutover itself, and later host additions",
+      "WAF event-log audit separating false positives from real attack probes, with the fix list for blocking mode",
+      "Runbooks and incident write-ups for the cutover and the WAF",
+    ],
+    outcome: [
+      "Public HTTPS runs through the F5 with TLS termination and host routing, and Traefik is still in place, unchanged, as the fallback.",
+      "The WAF sees real traffic. The first audit showed most flagged requests were false positives (CORS preflights, file-type gaps), separated them from genuine remote-code-execution and env-file probes, and produced the fix list for blocking mode.",
+      "Two post-change incidents were traced to root cause and written up: ARP disabled on a virtual address, and a backend that auto-banned the F5's SNAT address.",
+    ],
+  },
+  {
+    slug: "banking-onboarding-platform",
+    name: "Enterprise Banking Digital Onboarding Infrastructure",
+    summary:
+      "Zoned infrastructure for a bank's digital customer-onboarding platform: Kubernetes in the DMZ, with GPU OCR and air-gapped logging in the internal zone.",
+    org: "Polygon Technology",
+    period: "2025–2026",
+    status: [
+      { kind: "implemented", label: "my parts: implemented" },
+      { kind: "contribution", label: "team project" },
+    ],
+    overview:
+      "Infrastructure for a bank's digital customer-onboarding platform. Customers are onboarded from mobile and tablet apps, identity documents are read by OCR, and branch and admin staff work in an admin portal. The platform runs inside the bank's network, split between a public-facing DMZ and an internal zone. The client is not named. This page separates what I built from the team's work and from the overall design.",
+    technologies: [
+      "Kubernetes",
+      "NGINX Ingress",
+      "Kustomize",
+      "Redis",
+      "Docker",
+      "NVIDIA GPU",
+      "TorchServe",
+      "Elasticsearch",
+      "Logstash",
+      "Kibana",
+      "RHEL 9",
+      "F5",
+    ],
+    caseStudy: {
+      diagram: "onboarding",
+      context: [
+        "The bank wanted customer onboarding to run as a digital flow: details captured in a mobile or tablet app, identity documents read by OCR, identity checked through a verification service, and the results reviewed by branch and admin staff.",
+        "The platform handles customer identity data, so it runs inside the bank's network under the bank's security zoning. Only the DMZ faces the internet; the AI services, logs, data and the bank's own systems stay in the internal zone.",
+      ],
+      requirements: [
+        "A public entry point for the customer apps, through the bank's DMZ firewall and load balancers",
+        "A separate route for branch and admin staff, from inside the bank's network",
+        "A container platform for the application tier: the onboarding API, an application CLI service, an OTP service, the admin portal and a Redis cache",
+        "GPU compute for OCR, transliteration and model serving, placed in the internal zone",
+        "Central log storage in the internal zone that can be installed and rebuilt without internet access",
+        "Connections from the application to the bank's object storage, database, SMS and email services and core systems",
+      ],
+      architecture: [
+        "Two security zones: a public-facing DMZ, and an internal zone (MZ) that holds the bank's services",
+        "Customer route: mobile and tablet apps → internet → DMZ firewall → F5 load balancers → NGINX ingress → application pods on a Kubernetes cluster in the DMZ",
+        "Staff route: branch and admin users inside the bank's network reach the platform through the F5 pair on a separate route",
+        "From the cluster, the application calls the GPU VM for OCR and transliteration, sends logs to a log VM, and uses the bank's storage, database, SMS, email and core systems, all in the internal zone",
+        "Identity checks go through a separate verification middleware",
+      ],
+      network: [
+        "Zoned layout: only the DMZ is reachable from the internet. Data, logs, AI services and bank systems sit in the internal zone.",
+        "Customer and staff traffic take separate routes through the load balancers.",
+        "One NGINX ingress controller fronts the application and admin services inside the cluster.",
+        "Only an allow-listed set of public endpoints is published.",
+      ],
+      security: [
+        "The DMZ firewall is the only way in from the internet, and it passes customer traffic to the F5 pair.",
+        "The F5 load balancers sit between the firewall and the Kubernetes cluster, so the cluster is never the first thing the internet reaches.",
+        "Services that store or process customer data (object storage, database, logs and OCR) run in the internal zone, not in the DMZ.",
+        "The log stack installs from local packages, so the internal zone needs no internet access to run or rebuild it.",
+      ],
+      compute: [
+        "A Kubernetes cluster in the DMZ runs the application tier, deployed with Kustomize: the onboarding API, the application CLI service, the OTP service, the admin portal and Redis.",
+        "A GPU virtual machine in the internal zone runs OCR, transliteration and a TorchServe model server as containers with GPU access.",
+        "A log VM in the internal zone runs Elasticsearch, with Logstash and Kibana, installed offline on RHEL 9.",
+        "Object storage (S3-compatible) and a MySQL database are part of the bank's services in the internal zone.",
+      ],
+      ha: [
+        "A pair of F5 load balancers sits in front of the cluster, on both the customer and the staff route.",
+        "Kubernetes restarts failed application pods and reschedules them automatically.",
+        "The log VM can be rebuilt from scripts, with no internet access.",
+        "Scope: the source architecture covers a single site. It shows no DR site or failover design, so this page makes no DR claim.",
+      ],
+      role: {
+        mine: [
+          "Built the Kubernetes cluster in the DMZ, with its NGINX ingress controller, and run the application workloads on it",
+          "Configured the deployment and environment for the application CLI service",
+          "Set up the GPU virtual machine that runs OCR, transliteration and the TorchServe model server",
+          "Wrote the air-gapped ELK installation for the log VM: scripts to install, start, stop, check and uninstall Elasticsearch, Logstash and Kibana on RHEL 9 without internet access",
+        ],
+        team: [
+          "The Kustomize layout and the manifests for Redis, ingress routes and pod log shipping were written by other engineers on the team.",
+          "The container definitions for OCR, transliteration and the model server came from teammates. I provided the GPU host they run on.",
+        ],
+        beyond: [
+          "The DMZ firewall, the F5 pair and the zone design are part of the overall architecture. They are shown here for context and are not my work.",
+          "The application code (onboarding API, admin portal, OTP service) and the OCR models were built by the development and AI teams.",
+          "Object storage, the database, the SMS and email services, the core banking systems and the identity verification middleware are the bank's existing systems, which the platform connects to.",
+        ],
+      },
+      stack: [
+        { group: "Platform", items: ["Kubernetes", "NGINX Ingress", "Kustomize", "Redis"] },
+        { group: "AI compute", items: ["GPU VM", "Docker", "TorchServe", "OCR", "Transliteration"] },
+        { group: "Logging", items: ["Elasticsearch", "Logstash", "Kibana", "RHEL 9", "Air-gapped install"] },
+        { group: "Edge and security", items: ["DMZ firewall", "F5 load balancers", "DMZ / internal zoning"] },
+        { group: "Bank services", items: ["S3-compatible storage", "MySQL", "SMS", "Email"] },
+      ],
+      outcomes: [
+        "The application tier runs on Kubernetes in the DMZ, behind the bank's firewall and load balancers, with routes for customers and for staff.",
+        "OCR and transliteration run on dedicated GPU compute in the internal zone, apart from the public-facing cluster.",
+        "Platform logs are kept in the internal zone, and the log stack can be reinstalled offline from scripts.",
+      ],
+    },
+  },
+  {
+    slug: "zaytoon-dr-services",
+    name: "Zaytoon DC/DR — DR Services, Monitoring and Failover Plans",
+    metaTitle: "Zaytoon DR Services and Monitoring",
+    summary: "DR site build-out, network operations services and failover planning for the Zaytoon FinTech platform's DC and DR sites.",
+    org: "Polygon Technology",
+    period: "2026",
+    status: [
+      { kind: "contribution", label: "team contribution" },
+      { kind: "planned", label: "failover: planned" },
+    ],
+    overview:
+      "Services and operations for the Zaytoon FinTech platform, which runs across a primary data centre (DC) and a disaster-recovery site (DR). The network and site build-out are in zaytoon-dc-dr(7); this page covers the DR services, monitoring and failover plans, work shared across the infrastructure team.",
+    challenge:
+      "A DR site is only useful if it is built to the same standard as the primary site, can be observed from the same place, and has a written plan for taking over. The DR site needed its VM fleet and services built out, both sites needed shared time, logging and configuration backup, and failover needed a plan that could be reviewed before anything changed.",
+    solution: [
+      "Provisioned the DR virtual machine fleet with Terraform on standalone ESXi hosts",
+      "Wrote Kustomize service manifests for the DR site, with Redis and MinIO front-end configuration",
+      "Added central syslog and chrony NTP to the DC and DR baselines",
+      "Deployed daily switch and firewall configuration backups and a Logstash/Kibana pipeline for network devices",
+      "Deployed Zabbix 8.0 with SNMPv3 polling across both sites",
+      "Wrote the DC-DR OSPF failover, automatic takeover and IPsec backup-site VPN plans as phased changes with manual failback",
+    ],
+    diagram: {
+      key: "zaytoon-dr-services",
+      caption: "Two sites, one monitoring and log pipeline. Failover paths are documented plans.",
+      description:
+        "Diagram: a DC site and a DR site. The DC holds application and data services, network devices, and syslog, NTP and config backup. The DR site holds a Terraform-built VM fleet, Kustomize service manifests, Redis and MinIO front-ends, and a syslog and NTP baseline. Both sites feed a shared monitoring and log pipeline (Zabbix over SNMPv3, Logstash to Kibana). OSPF failover, DC-to-DR takeover and an IPsec backup VPN are marked as planned, not executed.",
+    },
+    technologies: ["VMware ESXi", "Terraform", "Kustomize", "Kubernetes", "Redis", "MinIO", "rsyslog", "chrony", "Zabbix", "SNMPv3", "Logstash", "Kibana", "FortiGate", "OSPF", "IPsec"],
+    contribution: [
+      "DR VM fleet and service manifests",
+      "Operations README for the running DR site",
+      "Central syslog, NTP and configuration backup for both sites",
+      "Zabbix monitoring, and FortiGate policy for monitoring and admin access across sites",
+      "DR firewall policy items within the existing DMZ/MZ segmentation",
+      "Failover and backup-VPN change plans (documented, not yet executed)",
+    ],
+    outcome: [
+      "The DR site runs with documented services and an operations guide.",
+      "Device logs and configurations from both sites are searchable and recoverable from one place.",
+      "Failover is written down as phased change plans with manual failback, so it can be reviewed before it is executed.",
+    ],
+  },
+  {
     slug: "gpu-infrastructure",
     name: "NVIDIA GPU Infrastructure",
     summary: "A GPU-enabled UAT environment for an OCR/eKYC service, and managed access to an NVIDIA DGX server.",
@@ -316,6 +563,6 @@ export function getProject(slug: string): Project | undefined {
   return projects.find((p) => p.slug === slug);
 }
 
-export function diagramArt(p: Project): string {
+export function diagramArt(p: StandardProject): string {
   return diagrams[p.diagram.key];
 }

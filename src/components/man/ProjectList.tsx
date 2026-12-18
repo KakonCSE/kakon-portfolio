@@ -7,12 +7,12 @@ export default function ProjectList() {
   return (
     <>
       <p className="lead">
-        Case studies, written as manual pages. Descriptions are generalised: no client names, addresses or internal
-        architecture. Open one for the challenge, solution, an architecture sketch and the outcome.
+        Case studies, written as manual pages. Addresses, hostnames and other internal details are left out. Open one
+        for the challenge, the solution, an architecture sketch and the outcome.
       </p>
       <ol className="proj-list">
         {projects.map((p) => (
-          <li key={p.slug} className="proj">
+          <li key={p.slug} className={p.featured ? "proj proj-featured" : "proj"}>
             <div className="proj-top">
               <Link href={`/projects/${p.slug}`} className="proj-slug">
                 {p.slug}(7)
@@ -21,6 +21,7 @@ export default function ProjectList() {
             </div>
             <p className="proj-sum">{p.summary}</p>
             <div className="proj-meta">
+              {p.featured ? <StatusChip kind="featured">featured</StatusChip> : null}
               {p.status.map((s) => (
                 <StatusChip key={s.label} kind={s.kind}>
                   {s.label}

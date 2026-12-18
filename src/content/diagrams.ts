@@ -27,7 +27,7 @@ export const diagrams = {
 
  WAF in log-only mode while false positives are tuned; blocking is next
 `.slice(1, -1),
-  "banking-dc-dr": String.raw`
+  "zaytoon-dr-services": String.raw`
 ┌─────────── DC site ───────────┐   ┌─────────── DR site ───────────┐
 │ application & data services   │   │ VM fleet          (Terraform) │
 │ routers, switches, firewalls  │   │ service manifests (Kustomize) │

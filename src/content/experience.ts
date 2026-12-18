@@ -24,10 +24,12 @@ export const experience: Job[] = [
     points: [
       "Provisioned UAT, DC and DR VM fleets on standalone ESXi with Terraform modules, remote state and Packer-built Debian 12 templates, replacing manual VM builds with repeatable code",
       "Automated host bootstrap and RKE2 cluster setup with Ansible, delivering a UAT Kubernetes platform from inventory to cluster",
+      "Designed and deployed the DC and DR infrastructure for a FinTech platform: redundant Cisco routing and switching, FortiGate HA pairs, physical servers on VMware ESXi, and a separate UAT environment",
       "Built out the DR site: Kustomize service manifests, Redis and MinIO front-end configuration, and an operations README",
       "Designed and deployed network operations for DC and DR: syslog, NTP, daily config backups, a Logstash/Kibana pipeline and Zabbix 8.0 over SNMPv3",
       "Moved public HTTPS onto an F5 BIG-IP VE as an L7 proxy with a transparent WAF, through an Ansible role with validate, cutover and one-rule rollback phases",
       "Authored Ansible automation for a banking client's UAT, with preflight, validation, security-audit and rollback playbooks",
+      "Built the Kubernetes platform with NGINX ingress, the GPU host for OCR and an air-gapped ELK log stack for a bank's digital onboarding platform, inside its DMZ and internal zones",
       "Built GitHub Actions CI that builds images, pushes them to a registry and updates deployment manifests",
       "Deployed and ran a bank's board-meeting portal behind a DMZ nginx proxy, with a release and rollback runbook",
       "Administered GPU infrastructure: a UAT GPU VM with the NVIDIA runtime, and key-only team access on an NVIDIA DGX server",

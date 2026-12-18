@@ -60,7 +60,7 @@ export function Bullets({ items }: { items: readonly string[] }) {
   );
 }
 
-export function StatusChip({ kind, children }: { kind: StatusKind | "expired"; children: ReactNode }) {
+export function StatusChip({ kind, children }: { kind: StatusKind | "expired" | "featured"; children: ReactNode }) {
   return <span className={`chip chip-${kind}`}>{children}</span>;
 }
 

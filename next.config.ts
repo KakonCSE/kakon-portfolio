@@ -13,6 +13,10 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  async redirects() {
+    // Renamed project pages: keep links that were already shared working.
+    return [{ source: "/projects/banking-dc-dr", destination: "/projects/zaytoon-dr-services", permanent: true }];
+  },
 };
 
 export default nextConfig;
