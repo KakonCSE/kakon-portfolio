@@ -9,6 +9,8 @@
  *   npm run certs:linkedin -- path/to/Certifications.csv
  */
 
+import { isPast } from "@/lib/format";
+
 export type Credential = {
   id: string;
   /** Short code shown large, e.g. "RHCSA". */
@@ -85,6 +87,9 @@ export const credentials: Credential[] = [
     issuer: "MikroTik",
     mark: "MT",
     kind: "certification",
+    // Not on the certificate itself: the number's YYMM prefix (2302) dates it to February 2023, the same pattern as
+    // MTCRE (2309 = 2023-09), and MikroTik certificates are valid for three years, as MTCRE's recorded expiry shows.
+    expires: "2026-02",
     credentialId: { label: "Certificate no.", value: "2302NA3589" },
     verify: { url: "https://mikrotik.com/certificates", host: "mikrotik.com", lookup: true },
   },
@@ -162,5 +167,8 @@ function byIssuedDesc(a: Credential, b: Credential): number {
   return 0;
 }
 
-export const certifications = credentials.filter((c) => c.kind === "certification").sort(byIssuedDesc);
-export const courses = credentials.filter((c) => c.kind === "course").sort(byIssuedDesc);
+/** Expired credentials stay in the data for the record but are not shown. Checked at build time, so redeploy to refresh. */
+const current = (c: Credential) => !(c.expires && isPast(c.expires));
+
+export const certifications = credentials.filter((c) => c.kind === "certification" && current(c)).sort(byIssuedDesc);
+export const courses = credentials.filter((c) => c.kind === "course" && current(c)).sort(byIssuedDesc);
